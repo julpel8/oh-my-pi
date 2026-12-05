@@ -2208,10 +2208,16 @@ export async function runRootCommand(
 		);
 		if (isTelemetryExportEnabled()) {
 			// A model without a known rate card reports an unavailable cost instead of $0.
-			sessionOptions.telemetry = createTelemetryExportConfig(sessionOptions.telemetry, (providerId, modelId) => {
-				const model = modelRegistry.find(providerId, modelId);
-				return model !== undefined && getModelPricingStatus(model) !== "unknown";
-			});
+			// The main session carries the app's own agent identity so its root span gets
+			// `gen_ai.agent.name`, like subagents do; a caller-supplied identity wins.
+			const telemetry = sessionOptions.telemetry;
+			sessionOptions.telemetry = createTelemetryExportConfig(
+				{ ...telemetry, agent: telemetry?.agent ?? { name: APP_NAME } },
+				(providerId, modelId) => {
+					const model = modelRegistry.find(providerId, modelId);
+					return model !== undefined && getModelPricingStatus(model) !== "unknown";
+				},
+			);
 			startupTelemetry = sessionOptions.telemetry;
 		}
 

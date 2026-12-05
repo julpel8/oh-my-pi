@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- OTLP traces of the main session now carry `gen_ai.agent.name` (`omp`) on their `invoke_agent` span, so trace viewers that group runs by agent list it like subagents
+
 ## [19.4.5] - 2026-12-05
 
 ### Added
